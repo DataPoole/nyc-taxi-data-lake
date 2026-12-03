@@ -1,0 +1,103 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Build 10 - file validation pipeline as code (S3 + Lambda + SQS + CloudWatch + SNS)
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Email that receives the error alarm
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    Tags:
+      project: dea
+
+Resources:
+  LandingBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub dea-sam-landing-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-after-7-days
+            Status: Enabled
+            ExpirationInDays: 7
+      Tags:
+        - Key: project
+          Value: dea
+
+  FailureQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  ValidateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: dea-sam-validate
+      CodeUri: src/
+      Handler: app.handler
+      MemorySize: 512
+      Policies:
+        # Bucket name built with !Sub, not !Ref, to avoid a circular dependency
+        - S3CrudPolicy:
+            BucketName: !Sub dea-sam-landing-${AWS::AccountId}
+      Events:
+        Upload:
+          Type: S3
+          Properties:
+            Bucket: !Ref LandingBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: raw/
+                  - Name: suffix
+                    Value: .csv
+      EventInvokeConfig:
+        MaximumRetryAttempts: 2
+        DestinationConfig:
+          OnFailure:
+            Type: SQS
+            Destination: !GetAtt FailureQueue.Arn
+
+  ErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: dea-sam-validate-errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ValidateFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+Outputs:
+  BucketName:
+    Value: !Ref LandingBucket
+  FunctionName:
+    Value: !Ref ValidateFunction
+  FailureQueueUrl:
+    Value: !Ref FailureQueue

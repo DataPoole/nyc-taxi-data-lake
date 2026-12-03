@@ -3,7 +3,7 @@
 A serverless data pipeline on AWS that ingests, validates, catalogs and serves NYC taxi trip data.
 Built hands-on, one layer at a time, while preparing for the AWS Certified Data Engineer – Associate (DEA-C01) exam.
 
-**Status:** in progress · 9 of 16 builds complete · Region `us-east-1`
+**Status:** in progress · 10 of 16 builds complete · Region `us-east-1`
 
 ## Architecture
 
@@ -48,9 +48,10 @@ flowchart LR
 | 7 | [Pipeline Orchestration](builds/07-pipeline-orchestration/) | Step Functions, EventBridge, Glue, Athena, SNS | One upload runs validate → ETL → row-count check → email, hands-free; failures retried, caught and alerted |
 | 8 | [Serverless Data Warehouse](builds/08-data-warehouse/) | Redshift Serverless, Spectrum, Glue Catalog | Lake queried in place; 773k-row star schema with zero-movement joins; ANALYZE cut plan cost 16x; UNLOAD/COPY round trip |
 | 9 | [Low-Latency Trip Lookups](builds/09-low-latency-lookups/) | DynamoDB, S3 | Key design for zone/date lookups; GSI query 50x cheaper than a scan; conditional writes, TTL, PITR export to the lake |
+| 10 | [Pipeline as Code](builds/10-pipeline-as-code/) | AWS SAM, CloudFormation, Lambda, SQS, CloudWatch, SNS | Build 2 pipeline rebuilt from one template; change sets reviewed; console drift detected and fixed; one-command teardown |
 
 **Coming next:**
-Pipeline as code (SAM) · governance and PII (Lake Formation).
+Encryption and secrets (KMS) · governance and PII (Lake Formation).
 
 ## Skills shown
 
@@ -62,6 +63,7 @@ Pipeline as code (SAM) · governance and PII (Lake Formation).
 - **ETL:** Glue Studio visual jobs, Spark SQL joins, job bookmarks, catalog updates from the job
 - **Data quality:** schema and row-count checks with a quarantine path; Glue Data Quality (DQDL) gate that fails the job before loading
 - **Lakehouse tables:** Apache Iceberg with idempotent `MERGE INTO` for CDC upserts and deletes
+- **Infrastructure as code:** AWS SAM / CloudFormation templates, change sets, drift detection, clean stack deletes
 - **Security:** least-privilege IAM roles scoped to S3 prefixes; encryption at rest; no access keys
 - **Operations:** CloudWatch alarms, SNS alerts, debugging timeouts and memory starvation
 - **NoSQL design:** DynamoDB partition/sort keys, GSIs, conditional writes, atomic counters, TTL, PITR, export to S3
