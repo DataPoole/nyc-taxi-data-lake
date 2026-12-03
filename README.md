@@ -3,7 +3,7 @@
 A serverless data pipeline on AWS that ingests, validates, catalogs and serves NYC taxi trip data.
 Built hands-on, one layer at a time, while preparing for the AWS Certified Data Engineer – Associate (DEA-C01) exam.
 
-**Status:** in progress · 8 of 16 builds complete · Region `us-east-1`
+**Status:** in progress · 9 of 16 builds complete · Region `us-east-1`
 
 ## Architecture
 
@@ -31,6 +31,8 @@ flowchart LR
   DM --> MG[Athena MERGE INTO] --> IC[(Iceberg zones_current)]
   E --> RW[Redshift Serverless<br/>Spectrum + star schema]
   RW -->|UNLOAD Parquet| U[(S3 curated/rs_unload/)]
+  APP[Lookup API / app] <-->|ms reads| DDB[(DynamoDB dea-zone-daily<br/>zone + date, GSI borough)]
+  DDB -->|export from PITR| X[(S3 raw/dynamodb/)]
 ```
 
 ## Builds
@@ -45,9 +47,10 @@ flowchart LR
 | 6 | [ETL with Data Quality Gates](builds/06-etl-data-quality/) | Glue ETL, Glue Data Quality, Athena, Iceberg | 578,642 trips cleaned and enriched behind a DQ gate; CDC merged into a current-state Iceberg table |
 | 7 | [Pipeline Orchestration](builds/07-pipeline-orchestration/) | Step Functions, EventBridge, Glue, Athena, SNS | One upload runs validate → ETL → row-count check → email, hands-free; failures retried, caught and alerted |
 | 8 | [Serverless Data Warehouse](builds/08-data-warehouse/) | Redshift Serverless, Spectrum, Glue Catalog | Lake queried in place; 773k-row star schema with zero-movement joins; ANALYZE cut plan cost 16x; UNLOAD/COPY round trip |
+| 9 | [Low-Latency Trip Lookups](builds/09-low-latency-lookups/) | DynamoDB, S3 | Key design for zone/date lookups; GSI query 50x cheaper than a scan; conditional writes, TTL, PITR export to the lake |
 
 **Coming next:**
-Low-latency lookups (DynamoDB) · pipeline as code (SAM) · governance and PII (Lake Formation).
+Pipeline as code (SAM) · governance and PII (Lake Formation).
 
 ## Skills shown
 
@@ -61,6 +64,7 @@ Low-latency lookups (DynamoDB) · pipeline as code (SAM) · governance and PII (
 - **Lakehouse tables:** Apache Iceberg with idempotent `MERGE INTO` for CDC upserts and deletes
 - **Security:** least-privilege IAM roles scoped to S3 prefixes; encryption at rest; no access keys
 - **Operations:** CloudWatch alarms, SNS alerts, debugging timeouts and memory starvation
+- **NoSQL design:** DynamoDB partition/sort keys, GSIs, conditional writes, atomic counters, TTL, PITR, export to S3
 - **Data warehousing:** Redshift Serverless, Spectrum external schemas, distribution and sort keys, materialized views, COPY/UNLOAD
 - **Query optimization:** columnar formats, partitioning, partition projection, workgroup scan limits
 - **Cost control:** lifecycle rules, right-sized Lambda memory, budgets, teardown after each build
