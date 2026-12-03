@@ -3,7 +3,7 @@
 A serverless data pipeline on AWS that ingests, validates, catalogs and serves NYC taxi trip data.
 Built hands-on, one layer at a time, while preparing for the AWS Certified Data Engineer – Associate (DEA-C01) exam.
 
-**Status:** in progress · 7 of 16 builds complete · Region `us-east-1`
+**Status:** in progress · 8 of 16 builds complete · Region `us-east-1`
 
 ## Architecture
 
@@ -29,6 +29,8 @@ flowchart LR
   C --> GJ[Glue ETL job<br/>join + DQ gate] --> E[(S3 curated/trips_enriched<br/>Parquet, partitioned)]
   E --> AT
   DM --> MG[Athena MERGE INTO] --> IC[(Iceberg zones_current)]
+  E --> RW[Redshift Serverless<br/>Spectrum + star schema]
+  RW -->|UNLOAD Parquet| U[(S3 curated/rs_unload/)]
 ```
 
 ## Builds
@@ -42,9 +44,10 @@ flowchart LR
 | 5 | [Database Change Capture](builds/05-database-cdc/) | RDS MySQL, DMS, VPC endpoint | Inserts, updates and deletes replicated to S3; survived a paused task |
 | 6 | [ETL with Data Quality Gates](builds/06-etl-data-quality/) | Glue ETL, Glue Data Quality, Athena, Iceberg | 578,642 trips cleaned and enriched behind a DQ gate; CDC merged into a current-state Iceberg table |
 | 7 | [Pipeline Orchestration](builds/07-pipeline-orchestration/) | Step Functions, EventBridge, Glue, Athena, SNS | One upload runs validate → ETL → row-count check → email, hands-free; failures retried, caught and alerted |
+| 8 | [Serverless Data Warehouse](builds/08-data-warehouse/) | Redshift Serverless, Spectrum, Glue Catalog | Lake queried in place; 773k-row star schema with zero-movement joins; ANALYZE cut plan cost 16x; UNLOAD/COPY round trip |
 
 **Coming next:**
-Data warehouse (Redshift Serverless) · pipeline as code (SAM) · governance and PII (Lake Formation).
+Low-latency lookups (DynamoDB) · pipeline as code (SAM) · governance and PII (Lake Formation).
 
 ## Skills shown
 
@@ -58,6 +61,7 @@ Data warehouse (Redshift Serverless) · pipeline as code (SAM) · governance and
 - **Lakehouse tables:** Apache Iceberg with idempotent `MERGE INTO` for CDC upserts and deletes
 - **Security:** least-privilege IAM roles scoped to S3 prefixes; encryption at rest; no access keys
 - **Operations:** CloudWatch alarms, SNS alerts, debugging timeouts and memory starvation
+- **Data warehousing:** Redshift Serverless, Spectrum external schemas, distribution and sort keys, materialized views, COPY/UNLOAD
 - **Query optimization:** columnar formats, partitioning, partition projection, workgroup scan limits
 - **Cost control:** lifecycle rules, right-sized Lambda memory, budgets, teardown after each build
 

@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "LakeReadWrite", "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": ["arn:aws:s3:::dea-lake-124118675794", "arn:aws:s3:::dea-lake-124118675794/*"] },
+    { "Sid": "CatalogRead", "Effect": "Allow",
+      "Action": ["glue:GetDatabase", "glue:GetDatabases", "glue:GetTable", "glue:GetTables", "glue:GetPartition", "glue:GetPartitions", "glue:BatchGetPartition"],
+      "Resource": ["arn:aws:glue:us-east-1:124118675794:catalog", "arn:aws:glue:us-east-1:124118675794:database/dea_db", "arn:aws:glue:us-east-1:124118675794:table/dea_db/*"] }
+  ]
+}
