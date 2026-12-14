@@ -1,0 +1,5 @@
+{
+  "source": ["aws.glue"],
+  "detail-type": ["Glue Job State Change"],
+  "detail": { "jobName": ["dea-enrich-trips"], "state": ["FAILED", "TIMEOUT"] }
+}

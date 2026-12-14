@@ -3,7 +3,7 @@
 A serverless data pipeline on AWS that ingests, validates, catalogs and serves NYC taxi trip data.
 Built hands-on, one layer at a time, while preparing for the AWS Certified Data Engineer – Associate (DEA-C01) exam.
 
-**Status:** in progress · 12 of 16 builds complete · Region `us-east-1`
+**Status:** in progress · 13 of 16 builds complete · Region `us-east-1`
 
 ## Architecture
 
@@ -51,9 +51,10 @@ flowchart LR
 | 10 | [Pipeline as Code](builds/10-pipeline-as-code/) | AWS SAM, CloudFormation, Lambda, SQS, CloudWatch, SNS | Build 2 pipeline rebuilt from one template; change sets reviewed; console drift detected and fixed; one-command teardown |
 | 11 | [Encryption and Secrets](builds/11-encryption-secrets/) | KMS, S3, IAM, Secrets Manager, CloudTrail | Lake encrypted with a customer managed key; pipeline roles granted least-privilege key use; TLS-only bucket; secrets read at runtime; every key use audited |
 | 12 | [Governed Access and PII Masking](builds/12-governed-access/) | Lake Formation, KMS, Athena, IAM | Analyst sees 4 of 8 riders and no email/phone through a data cell filter; credentials vended by Lake Formation with no S3 access of its own |
+| 13 | [Observability and Alerting](builds/13-observability-alerting/) | CloudWatch, EventBridge, SNS, CloudTrail, Athena | One deliberate failure raised Glue event emails, a Step Functions alert and an alarm that self-recovered; month of audit logs queried in seconds; log integrity validated |
 
 **Coming next:**
-Observability and alerting · performance and cost tuning · end-to-end run.
+Performance and cost tuning · end-to-end run.
 
 ## Skills shown
 
@@ -68,7 +69,7 @@ Observability and alerting · performance and cost tuning · end-to-end run.
 - **Infrastructure as code:** AWS SAM / CloudFormation templates, change sets, drift detection, clean stack deletes
 - **Governance:** Lake Formation registered locations, data cell filters (column + row), credential vending, hybrid IAM/LF operation
 - **Security:** least-privilege IAM roles scoped to S3 prefixes; SSE-KMS with a customer managed key and S3 Bucket Key; TLS-only bucket policy; Secrets Manager; CloudTrail audit of key use; no access keys
-- **Operations:** CloudWatch alarms, SNS alerts, debugging timeouts and memory starvation
+- **Operations:** CloudWatch alarms, metric filters, dashboards as code, Logs Insights, EventBridge state-change alerts, SNS, CloudTrail with Athena and log file validation; debugging timeouts and memory starvation
 - **NoSQL design:** DynamoDB partition/sort keys, GSIs, conditional writes, atomic counters, TTL, PITR, export to S3
 - **Data warehousing:** Redshift Serverless, Spectrum external schemas, distribution and sort keys, materialized views, COPY/UNLOAD
 - **Query optimization:** columnar formats, partitioning, partition projection, workgroup scan limits

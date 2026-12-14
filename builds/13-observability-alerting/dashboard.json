@@ -1,0 +1,17 @@
+{
+  "widgets": [
+    { "type": "metric", "x": 0, "y": 0, "width": 12, "height": 6,
+      "properties": { "title": "Validation Lambda", "region": "us-east-1", "stat": "Sum", "period": 300, "view": "timeSeries",
+        "metrics": [ ["AWS/Lambda", "Invocations", "FunctionName", "dea-validate-trips"], [".", "Errors", ".", "."] ] } },
+    { "type": "metric", "x": 12, "y": 0, "width": 12, "height": 6,
+      "properties": { "title": "Nightly pipeline (Step Functions)", "region": "us-east-1", "stat": "Sum", "period": 300, "view": "timeSeries",
+        "metrics": [ ["AWS/States", "ExecutionsSucceeded", "StateMachineArn", "arn:aws:states:us-east-1:124118675794:stateMachine:dea-nightly-pipeline"], [".", "ExecutionsFailed", ".", "."] ] } },
+    { "type": "metric", "x": 0, "y": 6, "width": 12, "height": 6,
+      "properties": { "title": "Lambda max duration (ms)", "region": "us-east-1", "stat": "Maximum", "period": 300, "view": "timeSeries",
+        "metrics": [ ["AWS/Lambda", "Duration", "FunctionName", "dea-validate-trips"] ] } },
+    { "type": "alarm", "x": 12, "y": 6, "width": 12, "height": 6,
+      "properties": { "title": "Alarms", "alarms": [
+        "arn:aws:cloudwatch:us-east-1:124118675794:alarm:dea-pipeline-failed",
+        "arn:aws:cloudwatch:us-east-1:124118675794:alarm:dea-kms-access-denied" ] } }
+  ]
+}
