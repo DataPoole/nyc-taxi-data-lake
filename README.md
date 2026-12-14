@@ -3,7 +3,7 @@
 A serverless data pipeline on AWS that ingests, validates, catalogs and serves NYC taxi trip data.
 Built hands-on, one layer at a time, while preparing for the AWS Certified Data Engineer – Associate (DEA-C01) exam.
 
-**Status:** in progress · 13 of 16 builds complete · Region `us-east-1`
+**Status:** in progress · 14 of 16 builds complete · Region `us-east-1`
 
 ## Architecture
 
@@ -52,9 +52,10 @@ flowchart LR
 | 11 | [Encryption and Secrets](builds/11-encryption-secrets/) | KMS, S3, IAM, Secrets Manager, CloudTrail | Lake encrypted with a customer managed key; pipeline roles granted least-privilege key use; TLS-only bucket; secrets read at runtime; every key use audited |
 | 12 | [Governed Access and PII Masking](builds/12-governed-access/) | Lake Formation, KMS, Athena, IAM | Analyst sees 4 of 8 riders and no email/phone through a data cell filter; credentials vended by Lake Formation with no S3 access of its own |
 | 13 | [Observability and Alerting](builds/13-observability-alerting/) | CloudWatch, EventBridge, SNS, CloudTrail, Athena | One deliberate failure raised Glue event emails, a Step Functions alert and an alarm that self-recovered; month of audit logs queried in seconds; log integrity validated |
+| 14 | [Performance and Cost Tuning](builds/14-performance-cost/) | Athena, Iceberg, Budgets, Cost Explorer | Column reads cut bytes 4x and Parquet stats skipped 72%; 16 streaming files compacted to 1; Iceberg OPTIMIZE + VACUUM to 1 file and 1 snapshot; reused results scanned 0 bytes; $20 budget |
 
 **Coming next:**
-Performance and cost tuning · end-to-end run.
+End-to-end run.
 
 ## Skills shown
 
@@ -65,15 +66,15 @@ Performance and cost tuning · end-to-end run.
 - **Database replication:** DMS full load + CDC, MySQL binlog setup, private networking with VPC endpoints, Secrets Manager
 - **ETL:** Glue Studio visual jobs, Spark SQL joins, job bookmarks, catalog updates from the job
 - **Data quality:** schema and row-count checks with a quarantine path; Glue Data Quality (DQDL) gate that fails the job before loading
-- **Lakehouse tables:** Apache Iceberg with idempotent `MERGE INTO` for CDC upserts and deletes
+- **Lakehouse tables:** Apache Iceberg with idempotent `MERGE INTO` for CDC upserts and deletes; metadata tables, `OPTIMIZE` compaction, `VACUUM` snapshot expiry
 - **Infrastructure as code:** AWS SAM / CloudFormation templates, change sets, drift detection, clean stack deletes
 - **Governance:** Lake Formation registered locations, data cell filters (column + row), credential vending, hybrid IAM/LF operation
 - **Security:** least-privilege IAM roles scoped to S3 prefixes; SSE-KMS with a customer managed key and S3 Bucket Key; TLS-only bucket policy; Secrets Manager; CloudTrail audit of key use; no access keys
 - **Operations:** CloudWatch alarms, metric filters, dashboards as code, Logs Insights, EventBridge state-change alerts, SNS, CloudTrail with Athena and log file validation; debugging timeouts and memory starvation
 - **NoSQL design:** DynamoDB partition/sort keys, GSIs, conditional writes, atomic counters, TTL, PITR, export to S3
 - **Data warehousing:** Redshift Serverless, Spectrum external schemas, distribution and sort keys, materialized views, COPY/UNLOAD
-- **Query optimization:** columnar formats, partitioning, partition projection, workgroup scan limits
-- **Cost control:** lifecycle rules, right-sized Lambda memory, budgets, teardown after each build
+- **Query optimization:** columnar formats, partitioning, partition projection, Parquet min/max skipping, small-file compaction with CTAS, query result reuse, workgroup scan limits
+- **Cost control:** lifecycle rules, right-sized Lambda memory, AWS Budgets, Cost Explorer by service, cost allocation tags (activated from the management account), teardown after each build
 
 ## Repo layout
 
