@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Id": "dea-lake-key-policy",
+  "Statement": [
+    { "Sid": "EnableIAMUserPermissions", "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::124118675794:root" },
+      "Action": "kms:*", "Resource": "*" },
+    { "Sid": "AllowLakeFormationDataAccess", "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::124118675794:role/aws-service-role/lakeformation.amazonaws.com/AWSServiceRoleForLakeFormationDataAccess" },
+      "Action": ["kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey", "kms:ReEncrypt*", "kms:DescribeKey"],
+      "Resource": "*" }
+  ]
+}
