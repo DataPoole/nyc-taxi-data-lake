@@ -1,0 +1,98 @@
+{
+    "Table": {
+        "Name": "trips_enriched",
+        "DatabaseName": "dea_db",
+        "CreateTime": "2026-11-20T07:14:55-06:00",
+        "UpdateTime": "2026-11-20T07:14:55-06:00",
+        "Retention": 0,
+        "StorageDescriptor": {
+            "Columns": [
+                {
+                    "Name": "vendor_id",
+                    "Type": "int"
+                },
+                {
+                    "Name": "pickup_ts",
+                    "Type": "timestamp"
+                },
+                {
+                    "Name": "dropoff_ts",
+                    "Type": "timestamp"
+                },
+                {
+                    "Name": "passenger_count",
+                    "Type": "double"
+                },
+                {
+                    "Name": "trip_distance",
+                    "Type": "double"
+                },
+                {
+                    "Name": "pu_location_id",
+                    "Type": "int"
+                },
+                {
+                    "Name": "do_location_id",
+                    "Type": "int"
+                },
+                {
+                    "Name": "payment_type",
+                    "Type": "int"
+                },
+                {
+                    "Name": "fare_amount",
+                    "Type": "double"
+                },
+                {
+                    "Name": "tip_amount",
+                    "Type": "double"
+                },
+                {
+                    "Name": "total_amount",
+                    "Type": "double"
+                },
+                {
+                    "Name": "pickup_borough",
+                    "Type": "string"
+                },
+                {
+                    "Name": "pickup_zone",
+                    "Type": "string"
+                },
+                {
+                    "Name": "year",
+                    "Type": "int"
+                },
+                {
+                    "Name": "month",
+                    "Type": "int"
+                }
+            ],
+            "Location": "s3://dea-lake-124118675794/curated/trips_enriched/",
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "Compressed": false,
+            "NumberOfBuckets": 0,
+            "SerdeInfo": {
+                "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe",
+                "Parameters": {}
+            },
+            "SortColumns": [],
+            "StoredAsSubDirectories": false
+        },
+        "PartitionKeys": [],
+        "TableType": "EXTERNAL_TABLE",
+        "Parameters": {
+            "CreatedByJobRun": "jr_e2307d7c0ed7ac133e6a765e3083f71a7e2a4d46076b2a3cf6351991ae8191dc",
+            "CreatedByJob": "dea-enrich-trips",
+            "useGlueParquetWriter": "true",
+            "classification": "parquet"
+        },
+        "CreatedBy": "arn:aws:sts::124118675794:assumed-role/AWSGlueServiceRole-dea/GlueJobRunnerSession",
+        "IsRegisteredWithLakeFormation": false,
+        "CatalogId": "124118675794",
+        "VersionId": "0",
+        "IsMultiDialectView": false,
+        "IsMaterializedView": false
+    }
+}

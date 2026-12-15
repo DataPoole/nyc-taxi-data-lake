@@ -3,7 +3,7 @@
 A serverless data pipeline on AWS that ingests, validates, catalogs and serves NYC taxi trip data.
 Built hands-on, one layer at a time, while preparing for the AWS Certified Data Engineer – Associate (DEA-C01) exam.
 
-**Status:** in progress · 14 of 16 builds complete · Region `us-east-1`
+**Status:** complete · 16 of 16 builds · Region `us-east-1`
 
 ## Architecture
 
@@ -53,18 +53,18 @@ flowchart LR
 | 12 | [Governed Access and PII Masking](builds/12-governed-access/) | Lake Formation, KMS, Athena, IAM | Analyst sees 4 of 8 riders and no email/phone through a data cell filter; credentials vended by Lake Formation with no S3 access of its own |
 | 13 | [Observability and Alerting](builds/13-observability-alerting/) | CloudWatch, EventBridge, SNS, CloudTrail, Athena | One deliberate failure raised Glue event emails, a Step Functions alert and an alarm that self-recovered; month of audit logs queried in seconds; log integrity validated |
 | 14 | [Performance and Cost Tuning](builds/14-performance-cost/) | Athena, Iceberg, Budgets, Cost Explorer | Column reads cut bytes 4x and Parquet stats skipped 72%; 16 streaming files compacted to 1; Iceberg OPTIMIZE + VACUUM to 1 file and 1 snapshot; reused results scanned 0 bytes; $20 budget |
+| 15 | [End-to-End Run and Fixes](builds/15-end-to-end/) | S3, Lambda, EventBridge, Step Functions, Glue, Athena, KMS, Lake Formation, CloudWatch | May and June ran hands-free (194,415 and 193,594 trips); curated table re-partitioned by year/month with a full backfill; email check rewritten to count the uploaded file's month; encryption, governance and alarms re-verified |
 
-**Coming next:**
-End-to-end run.
+**After the exam:** [teardown list](builds/15-end-to-end/TEARDOWN.md).
 
 ## Skills shown
 
 - **Data lake design:** zones, Hive-style partitions, storage tiering based on access patterns
 - **Event-driven pipelines:** S3 notifications, Lambda, async retries, failure destinations
-- **Orchestration:** Step Functions (Glue and Athena `.sync`, SDK integrations, Retry/Catch), EventBridge S3 event rules
+- **Orchestration:** Step Functions (Glue and Athena `.sync`, SDK integrations, Retry/Catch, intrinsic functions to parse event keys, TestState), EventBridge S3 event rules
 - **Streaming:** Kinesis Data Streams, Firehose format conversion, stream consumers, poison-record handling
 - **Database replication:** DMS full load + CDC, MySQL binlog setup, private networking with VPC endpoints, Secrets Manager
-- **ETL:** Glue Studio visual jobs, Spark SQL joins, job bookmarks, catalog updates from the job
+- **ETL:** Glue Studio visual jobs, Spark SQL joins, job bookmarks (reset for a full backfill), partitioned writes with catalog updates from the job
 - **Data quality:** schema and row-count checks with a quarantine path; Glue Data Quality (DQDL) gate that fails the job before loading
 - **Lakehouse tables:** Apache Iceberg with idempotent `MERGE INTO` for CDC upserts and deletes; metadata tables, `OPTIMIZE` compaction, `VACUUM` snapshot expiry
 - **Infrastructure as code:** AWS SAM / CloudFormation templates, change sets, drift detection, clean stack deletes

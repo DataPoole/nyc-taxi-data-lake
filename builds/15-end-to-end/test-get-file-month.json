@@ -1,0 +1,10 @@
+{
+  "Type": "Pass",
+  "Comment": "Year and month from the uploaded key, e.g. clean/trips/year=2024/month=05/file.csv",
+  "Parameters": {
+    "year.$": "States.ArrayGetItem(States.StringSplit(States.ArrayGetItem(States.StringSplit($.detail.object.key, '/'), 2), '='), 1)",
+    "month.$": "States.ArrayGetItem(States.StringSplit(States.ArrayGetItem(States.StringSplit($.detail.object.key, '/'), 3), '='), 1)"
+  },
+  "ResultPath": "$.file",
+  "End": true
+}

@@ -1,0 +1,113 @@
+{
+  "Comment": "Enrich new trips, count the uploaded file's month, notify",
+  "QueryLanguage": "JSONPath",
+  "StartAt": "GetFileMonth",
+  "States": {
+    "GetFileMonth": {
+      "Type": "Pass",
+      "Comment": "Year and month from the uploaded key, e.g. clean/trips/year=2024/month=05/file.csv",
+      "Parameters": {
+        "year.$": "States.ArrayGetItem(States.StringSplit(States.ArrayGetItem(States.StringSplit($.detail.object.key, '/'), 2), '='), 1)",
+        "month.$": "States.ArrayGetItem(States.StringSplit(States.ArrayGetItem(States.StringSplit($.detail.object.key, '/'), 3), '='), 1)"
+      },
+      "ResultPath": "$.file",
+      "Next": "RunEnrichJob"
+    },
+    "RunEnrichJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "dea-enrich-trips"
+      },
+      "ResultPath": "$.glue",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.TaskFailed"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 1,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "CountFileMonth"
+    },
+    "CountFileMonth": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString.$": "States.Format('SELECT count(*) FROM trips_enriched WHERE year = {} AND month = {}', $.file.year, $.file.month)",
+        "WorkGroup": "dea-wg",
+        "QueryExecutionContext": {
+          "Database": "dea_db"
+        }
+      },
+      "ResultPath": "$.athena",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "GetCount"
+    },
+    "GetCount": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:athena:getQueryResults",
+      "Parameters": {
+        "QueryExecutionId.$": "$.athena.QueryExecution.QueryExecutionId"
+      },
+      "ResultSelector": {
+        "count.$": "$.ResultSet.Rows[1].Data[0].VarCharValue"
+      },
+      "ResultPath": "$.results",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "NotifySuccess"
+    },
+    "NotifySuccess": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:124118675794:dea-alerts",
+        "Subject": "dea-nightly-pipeline succeeded",
+        "Message.$": "States.Format('Pipeline succeeded. Rows loaded for {}-{}: {}', $.file.year, $.file.month, $.results.count)"
+      },
+      "End": true
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:124118675794:dea-alerts",
+        "Subject": "dea-nightly-pipeline FAILED",
+        "Message.$": "$.error.Cause"
+      },
+      "Next": "PipelineFailed"
+    },
+    "PipelineFailed": {
+      "Type": "Fail",
+      "Error": "PipelineFailed",
+      "Cause": "See the failure email and the execution history."
+    }
+  }
+}

@@ -55,7 +55,7 @@ flowchart LR
 
 ## What broke and how I fixed it
 
-- **Expected partition pruning, got statistics:** `trips_enriched` has `year`/`month` as ordinary columns (`DESCRIBE` shows no partition section). The 72% saving came from Parquet row-group statistics. A partitioned table would skip whole S3 prefixes instead.
+- **Expected partition pruning, got statistics:** `trips_enriched` has `year`/`month` as ordinary columns (`DESCRIBE` shows no partition section). The 72% saving came from Parquet row-group statistics. A partitioned table would skip whole S3 prefixes instead. **Fixed in [Build 15](../15-end-to-end/):** the Glue job now writes `year=/month=` partitions.
 - **`$files` showed 530 records for a 265-row table:** a stale file was still listed; OPTIMIZE and VACUUM left exactly 1 file of 265 rows.
 - **`count(*)` scanned nothing:** Athena answers it from Parquet metadata, so reuse was tested with a query that reads data.
 - **Cost allocation tag activation denied:** the account is a linked (member) account; only the management account can activate tags, so I activated `project` there as root of the management account.
